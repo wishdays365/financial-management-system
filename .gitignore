@@ -19,3 +19,10 @@ Thumbs.db
 # Large docs (keep only in submission dir)
 *.docx
 *.doc
+
+# Backup directories
+金融课设_备份*/
+计科*备份*
+
+# Word doc unpacked
+**/unpacked/
