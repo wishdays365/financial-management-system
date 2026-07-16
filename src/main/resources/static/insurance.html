@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>保险产品 - 金融管理系统</title>
+<link rel="stylesheet" href="layui/layui.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+:root{--bg:#f8fafc;--surface:#fff;--border:#eef2f7;--text:#1e293b;--text2:#64748b;--primary:#2563eb;--green:#10b981;--amber:#f59e0b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter','Noto Sans SC',sans-serif;background:var(--bg);color:var(--text)}
+.header{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:100}
+.header .logo{font-size:17px;font-weight:700}.header .logo span{color:var(--primary)}
+.header a{color:var(--text2);text-decoration:none;font-size:13px;margin-left:12px}.header a:hover{color:var(--primary)}
+.sidebar{position:fixed;left:0;top:60px;bottom:0;width:220px;background:var(--surface);border-right:1px solid var(--border);padding:12px 0;overflow-y:auto;z-index:50}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;margin:2px 8px;border-radius:8px}
+.sidebar a:hover{color:var(--primary);background:#eff6ff;transform:translateX(3px)}
+.main{margin-left:220px;margin-top:60px;padding:28px;min-height:calc(100vh - 120px)}
+.breadcrumb{font-size:12px;color:var(--text2);margin-bottom:12px}
+.footer{text-align:center;padding:16px 0;font-size:12px;color:var(--text2);border-top:1px solid var(--border);margin-left:220px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.main{animation:fadeIn 0.3s ease}
+.search-bar{display:flex;gap:12px;margin-bottom:20px}
+.search-bar input{flex:1;max-width:320px;padding:10px 16px;border:1px solid var(--border);border-radius:8px;font-size:13px;outline:none;font-family:inherit;background:var(--surface)}
+.search-bar input:focus{border-color:var(--primary)}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;transition:all 0.2s}
+.product-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.08);transform:translateY(-2px)}
+.product-card .tag{display:inline-block;padding:3px 10px;background:#fffbeb;color:var(--amber);border-radius:8px;font-size:11px;font-weight:600;margin-bottom:10px}
+.product-card .name{font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px}
+.product-card .desc{font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;min-height:36px}
+.product-card .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.product-card .info-item{background:#f8fafc;padding:10px;border-radius:8px}
+.product-card .info-item .label{font-size:10px;color:var(--text2);margin-bottom:2px}
+.product-card .info-item .value{font-size:14px;font-weight:600;color:var(--text)}
+.product-card .info-item .value.price{color:var(--amber)}
+.product-card .buy-btn{width:100%;padding:10px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:inherit}
+.product-card .buy-btn:hover{background:#1d4ed8}
+.product-card .buy-btn:disabled{background:#cbd5e1;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="header"><div class="logo">FINANCIAL<span>+</span></div><div><a href="javascript:logout()">退出</a></div></div>
+<div class="sidebar">
+  <a href="dashboard.html">资产概览</a>
+  <a href="financial.html">理财产品</a>
+  <a href="insurance.html" style="color:var(--primary);border-left-color:var(--primary);background:#eff6ff;font-weight:500">保险产品</a>
+  <a href="fund.html">基金产品</a>
+  <a href="assets.html">我的资产</a>
+  <a href="bankcard.html">银行卡</a>
+  <a href="admin.html">管理后台</a>
+</div>
+<div class="main">
+  <div class="breadcrumb">首页 &gt; 保险产品</div>
+  <div class="search-bar"><input type="text" id="searchInput" placeholder="搜索保险名称..." oninput="filterProducts()"></div>
+  <div class="product-grid" id="productList"></div>
+</div>
+<div class="footer">&copy; 2026 金融管理系统 &middot; 江南大学数据库课程设计</div>
+<script src="js/app.js"></script><script src="layui/layui.js"></script>
+<script>
+if(!loadUser()){window.location.href='login.html'}
+var products=[];
+var x=new XMLHttpRequest();
+x.open('GET','/api/products/insurance');
+x.onload=function(){products=JSON.parse(x.responseText);renderProducts(products)};
+x.send();
+function renderProducts(list){
+  var html='';
+  list.forEach(function(p){
+    html+='<div class="product-card" data-name="'+p.insuranceName.toLowerCase()+'">'
+      +'<div class="tag">保险</div>'
+      +'<div class="name">'+p.insuranceName+'</div>'
+      +'<div class="desc">适用人群：'+p.targetGroup+'<br>'+p.coverageItems+'</div>'
+      +'<div class="info">'
+      +'<div class="info-item"><div class="label">保费</div><div class="value price">¥'+p.amount+'/年</div></div>'
+      +'<div class="info-item"><div class="label">保障期限</div><div class="value">'+p.termYears+'年</div></div>'
+      +'<div class="info-item"><div class="label">状态</div><div class="value" style="color:'+(p.status==='在售'?'var(--green)':'#ef4444')+'">'+p.status+'</div></div>'
+      +'</div>'
+      +'<button class="buy-btn" '+(p.status!=='在售'?'disabled':'')+' onclick="buyProduct('+p.insuranceId+')">'+(p.status==='在售'?'立即购买':'已下架')+'</button>'
+      +'</div>';
+  });
+  document.getElementById('productList').innerHTML=html;
+}
+function filterProducts(){
+  var val=document.getElementById('searchInput').value.toLowerCase();
+  renderProducts(products.filter(function(p){return p.insuranceName.toLowerCase().indexOf(val)>-1}));
+}
+function buyProduct(id){
+  layui.use('layer',function(){
+    var l=layui.layer;
+    l.confirm('确认购买该保险？',function(i){
+      var x=new XMLHttpRequest();x.open('POST','/api/products/insurance/purchase');x.setRequestHeader('Content-Type','application/json');
+      x.onload=function(){l.msg('购买成功',{icon:1});setTimeout(function(){location.reload()},800)};
+      x.send(JSON.stringify({customerId:getUserId(),insuranceId:id}));
+      l.close(i);
+    });
+  });
+}
+</script>
+</body>
+</html>

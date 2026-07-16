@@ -1,0 +1,312 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>管理后台 - 金融管理系统</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+:root{--bg:#f8fafc;--surface:#fff;--border:#eef2f7;--text:#1e293b;--text2:#64748b;--primary:#2563eb;--green:#10b981;--amber:#f59e0b;--red:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter','Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:100}
+.header .logo{font-size:17px;font-weight:700}.header .logo span{color:var(--primary)}
+.header a{color:var(--text2);text-decoration:none;font-size:13px;margin-left:12px}.header a:hover{color:var(--primary)}
+.sidebar{position:fixed;left:0;top:60px;bottom:0;width:220px;background:var(--surface);border-right:1px solid var(--border);padding:12px 0;overflow-y:auto;z-index:50}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;margin:2px 8px;border-radius:8px}
+.sidebar a:hover{color:var(--primary);background:#eff6ff;transform:translateX(3px)}
+.main{margin-left:220px;margin-top:60px;padding:28px;min-height:calc(100vh - 120px)}
+.breadcrumb{font-size:12px;color:var(--text2);margin-bottom:12px}
+.footer{text-align:center;padding:16px 0;font-size:12px;color:var(--text2);border-top:1px solid var(--border);margin-left:220px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.main{animation:fadeIn 0.3s ease}
+
+.tab-group{display:flex;gap:4px;margin-bottom:20px;background:var(--surface);padding:4px;border-radius:8px;border:1px solid var(--border);display:inline-flex}
+.tab-group .tab{padding:8px 16px;border:none;background:transparent;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text2);font-family:inherit;transition:all 0.15s}
+.tab-group .tab.active{background:var(--primary);color:#fff}
+.tab-group .tab:hover:not(.active){background:#f1f5f9}
+
+.admin-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center}
+.admin-overlay .bg{position:absolute;inset:0;background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%)}
+.admin-overlay .card{position:relative;background:#fff;border-radius:16px;padding:32px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center}
+.admin-overlay .card .shield{font-size:40px;margin-bottom:12px}
+.admin-overlay .card h2{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px}
+.admin-overlay .card .sub{font-size:12px;color:var(--text2);margin-bottom:20px}
+.admin-overlay .card input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none;text-align:center;letter-spacing:3px;transition:border 0.2s;font-family:inherit}
+.admin-overlay .card input:focus{border-color:var(--primary)}
+.admin-overlay .card input.error{border-color:var(--red);animation:shake 0.4s}
+.admin-overlay .card .btn{width:100%;margin-top:14px;padding:10px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:inherit}
+.admin-overlay .card .btn:hover{background:#1d4ed8}
+.admin-overlay .card .err{color:var(--red);font-size:12px;margin-top:10px;min-height:18px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+
+.stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+.stat-card .label{font-size:12px;color:var(--text2);margin-bottom:6px}
+.stat-card .value{font-size:24px;font-weight:700;color:var(--text)}
+.stat-card:nth-child(1) .value{color:var(--primary)}
+.stat-card:nth-child(2) .value{color:var(--green)}
+.stat-card:nth-child(3) .value{color:var(--amber)}
+.stat-card:nth-child(4) .value{color:#8b5cf6}
+
+.data-table{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.data-table table{width:100%;border-collapse:collapse}
+.data-table th{background:#f8fafc;padding:12px 16px;text-align:left;font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.data-table td{padding:14px 16px;font-size:13px;border-bottom:1px solid #f8fafc;color:var(--text)}
+.data-table tr:hover td{background:#f8fafc}
+.data-table tr:last-child td{border-bottom:none}
+.data-table .mono{font-family:'Courier New',monospace;font-size:12px}
+.data-table .amount{font-weight:600;color:var(--primary)}
+
+.status-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:500}
+.status-badge.在售{background:#ecfdf5;color:var(--green)}
+.status-badge.下架{background:#fef2f2;color:var(--red)}
+
+.action-btn{padding:5px 12px;border:none;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:inherit}
+.action-btn.danger{background:#fef2f2;color:var(--red)}
+.action-btn.danger:hover{background:#fee2e2}
+.action-btn.primary{background:#eff6ff;color:var(--primary)}
+.action-btn.primary:hover{background:#dbeafe}
+.action-btn.success{background:#ecfdf5;color:var(--green)}
+.action-btn.success:hover{background:#d1fae5}
+
+.pagination{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:16px;padding:16px}
+.pagination button{padding:6px 12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;font-size:12px;cursor:pointer;transition:all 0.15s;color:var(--text);font-family:inherit}
+.pagination button:hover{background:#f1f5f9}
+.pagination button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pagination button:disabled{opacity:0.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div class="admin-overlay" id="adminGate">
+  <div class="bg"></div>
+  <div class="card">
+    <div class="shield">🔐</div>
+    <h2>管理后台登录</h2>
+    <div class="sub">请输入管理员密码以继续</div>
+    <input type="password" id="adminPwd" placeholder="管理员密码" maxlength="32" onkeydown="if(event.key==='Enter')adminLogin()">
+    <button class="btn" onclick="adminLogin()">验证身份</button>
+    <div class="err" id="adminErr"></div>
+  </div>
+</div>
+
+<div class="header"><div class="logo">FINANCIAL<span>+</span></div><div><a href="dashboard.html">首页</a><a href="javascript:adminLogout()">退出管理</a><a href="javascript:logout()">退出登录</a></div></div>
+<div class="sidebar">
+  <a href="dashboard.html">资产概览</a>
+  <a href="financial.html">理财产品</a>
+  <a href="insurance.html">保险产品</a>
+  <a href="fund.html">基金产品</a>
+  <a href="assets.html">我的资产</a>
+  <a href="bankcard.html">银行卡</a>
+  <a href="admin.html" style="color:var(--primary);border-left-color:var(--primary);background:#eff6ff;font-weight:500">管理后台</a>
+</div>
+<div class="main">
+  <div class="breadcrumb">首页 &gt; 管理后台</div>
+  <div class="tab-group" id="tabGroup">
+    <button class="tab active" onclick="switchTab('overview')">数据概览</button>
+    <button class="tab" onclick="switchTab('users')">用户管理</button>
+    <button class="tab" onclick="switchTab('financial')">理财产品</button>
+    <button class="tab" onclick="switchTab('insurance')">保险</button>
+    <button class="tab" onclick="switchTab('fund')">基金</button>
+  </div>
+  <div id="content"></div>
+</div>
+<div class="footer">&copy; 2026 金融管理系统 &middot; 江南大学数据库课程设计</div>
+
+<script src="js/app.js"></script>
+<script>
+if(!loadUser()){window.location.href='login.html'}
+var tabOrder=['overview','users','financial','insurance','fund'];
+var curTab='financial';
+var currentPage=1;
+var pageSize=8;
+var currentData=[];
+
+function adminLogin(){
+  var pwd=document.getElementById('adminPwd').value;
+  var inp=document.getElementById('adminPwd');
+  var err=document.getElementById('adminErr');
+  if(!pwd||pwd.length<6){err.textContent='密码长度不足';inp.className='error';return}
+  var x=new XMLHttpRequest();
+  x.open('POST','/api/admin/login');
+  x.setRequestHeader('Content-Type','application/json');
+  x.onload=function(){
+    if(x.status===200){
+      var r=JSON.parse(x.responseText);
+      saveAdminAuth(r.token);
+      document.getElementById('adminGate').style.display='none';
+      switchTab('overview');
+    }else{
+      err.textContent='密码错误';
+      inp.className='error';
+      inp.value='';
+      setTimeout(function(){inp.className='';err.textContent=''},2000);
+    }
+  };
+  x.send(JSON.stringify({password:pwd}));
+}
+
+function switchTab(n){
+  curTab=n;
+  currentPage=1;
+  var btns=document.getElementById('tabGroup').children;
+  for(var i=0;i<btns.length;i++)btns[i].className='tab';
+  btns[tabOrder.indexOf(n)].className='tab active';
+  if(n==='overview')loadOverview();
+  else if(n==='users')loadUsers();
+  else loadProducts(n);
+}
+
+function adminXHR(method,url,body,cb){
+  var x=new XMLHttpRequest();
+  x.open(method,url);
+  x.setRequestHeader('Content-Type','application/json');
+  x.setRequestHeader('X-Admin-Token',getAdminToken());
+  x.onload=function(){
+    if(x.status===401){
+      document.getElementById('adminGate').style.display='flex';
+      document.getElementById('content').innerHTML='';
+      document.getElementById('adminErr').textContent='会话已过期，请重新登录';
+      return;
+    }
+    if(cb)cb(x);
+  };
+  x.send(body?JSON.stringify(body):null);
+}
+
+function renderPagination(total){
+  var pages=Math.ceil(total/pageSize);
+  var h='';
+  h+='<button '+(currentPage<=1?'disabled':'')+' onclick="goPage('+(currentPage-1)+')">‹ 上一页</button>';
+  for(var i=1;i<=pages;i++){
+    h+='<button class="'+(i===currentPage?'active':'')+'" onclick="goPage('+i+')">'+i+'</button>';
+  }
+  h+='<button '+(currentPage>=pages?'disabled':'')+' onclick="goPage('+(currentPage+1)+')">下一页 ›</button>';
+  var pag=document.getElementById('pagination');
+  if(pag)pag.innerHTML=h;
+}
+
+function goPage(p){
+  var pages=Math.ceil(currentData.length/pageSize);
+  if(p<1||p>pages)return;
+  currentPage=p;
+  if(curTab==='users')renderUsers();
+  else renderProductTable();
+}
+
+if(!isAdminAuth()){
+  document.getElementById('adminGate').style.display='flex';
+}else{
+  document.getElementById('adminGate').style.display='none';
+  switchTab('overview');
+}
+
+function loadOverview(){
+  var h='<div class="stat-cards">'
+    +'<div class="stat-card"><div class="label">用户总数</div><div class="value" id="ovU">-</div></div>'
+    +'<div class="stat-card"><div class="label">理财产品</div><div class="value" id="ovF">-</div></div>'
+    +'<div class="stat-card"><div class="label">保险产品</div><div class="value" id="ovI">-</div></div>'
+    +'<div class="stat-card"><div class="label">基金产品</div><div class="value" id="ovD">-</div></div>'
+    +'</div>';
+  document.getElementById('content').innerHTML=h;
+  adminXHR('GET','/api/admin/users',null,function(x){document.getElementById('ovU').textContent=JSON.parse(x.responseText).length});
+  adminXHR('GET','/api/products/financial',null,function(x){document.getElementById('ovF').textContent=JSON.parse(x.responseText).length});
+  adminXHR('GET','/api/products/insurance',null,function(x){document.getElementById('ovI').textContent=JSON.parse(x.responseText).length});
+  adminXHR('GET','/api/products/fund',null,function(x){document.getElementById('ovD').textContent=JSON.parse(x.responseText).length});
+}
+
+function loadUsers(){
+  adminXHR('GET','/api/admin/users',null,function(x){
+    currentData=JSON.parse(x.responseText);
+    renderUsers();
+  });
+}
+
+function renderUsers(){
+  var start=(currentPage-1)*pageSize;
+  var page=currentData.slice(start,start+pageSize);
+  var h='<div class="data-table"><table><thead><tr><th>ID</th><th>姓名</th><th>手机号</th><th>身份证</th><th>邮箱</th><th style="text-align:center">操作</th></tr></thead><tbody>';
+  page.forEach(function(u){
+    h+='<tr>'
+      +'<td>'+u.customerId+'</td>'
+      +'<td style="font-weight:500">'+u.customerName+'</td>'
+      +'<td class="mono">'+u.phone+'</td>'
+      +'<td class="mono">'+u.idCard+'</td>'
+      +'<td>'+u.email+'</td>'
+      +'<td style="text-align:center"><button class="action-btn danger" onclick="deleteUser('+u.customerId+',\''+u.customerName+'\')">删除</button></td>'
+      +'</tr>';
+  });
+  h+='</tbody></table><div class="pagination" id="pagination"></div></div>';
+  document.getElementById('content').innerHTML=h;
+  renderPagination(currentData.length);
+}
+
+function deleteUser(id,name){
+  if(!confirm('确认删除用户 '+name+'？'))return;
+  adminXHR('DELETE','/api/admin/users/'+id,null,function(){
+    showToast('已删除');
+    setTimeout(function(){loadUsers()},600);
+  });
+}
+
+var pf={
+  financial:[{f:'productId',t:'编号',w:'80px'},{f:'productName',t:'产品名称',w:'150px'},{f:'description',t:'描述',w:'200px'},{f:'minAmount',t:'起购金额',w:'100px'},{f:'annualRate',t:'年化率(%)',w:'90px'},{f:'status',t:'状态',w:'80px'}],
+  insurance:[{f:'insuranceId',t:'编号',w:'80px'},{f:'insuranceName',t:'保险名称',w:'150px'},{f:'targetGroup',t:'适用人群',w:'100px'},{f:'amount',t:'保费',w:'100px'},{f:'termYears',t:'年限',w:'80px'},{f:'status',t:'状态',w:'80px'}],
+  fund:[{f:'fundId',t:'编号',w:'80px'},{f:'fundName',t:'基金名称',w:'180px'},{f:'fundType',t:'类型',w:'100px'},{f:'riskLevel',t:'风险等级',w:'90px'},{f:'fundManager',t:'基金经理',w:'120px'},{f:'status',t:'状态',w:'80px'}]
+};
+var idFields={financial:'productId',insurance:'insuranceId',fund:'fundId'};
+
+function loadProducts(n){
+  var url=n==='financial'?'/api/products/financial':n==='insurance'?'/api/products/insurance':'/api/products/fund';
+  var x=new XMLHttpRequest();
+  x.open('GET',url);
+  x.onload=function(){
+    currentData=JSON.parse(x.responseText);
+    renderProductTable();
+  };
+  x.send();
+}
+
+function renderProductTable(){
+  var cols=pf[curTab];
+  var idField=idFields[curTab];
+  var start=(currentPage-1)*pageSize;
+  var page=currentData.slice(start,start+pageSize);
+  var h='<div class="data-table"><table><thead><tr>';
+  cols.forEach(function(c){h+='<th style="width:'+c.w+'">'+c.t+'</th>'});
+  h+='<th style="text-align:center;width:120px">操作</th></tr></thead><tbody>';
+  page.forEach(function(p){
+    h+='<tr>';
+    cols.forEach(function(c){
+      var val=p[c.f];
+      if(c.f==='status'){
+        h+='<td><span class="status-badge '+val+'">'+val+'</span></td>';
+      }else if(c.f==='minAmount'||c.f==='amount'){
+        h+='<td class="amount">¥'+val+'</td>';
+      }else{
+        h+='<td>'+val+'</td>';
+      }
+    });
+    h+='<td style="text-align:center">';
+    if(p.status==='在售'){
+      h+='<button class="action-btn danger" onclick="changeStatus('+p[idField]+',\'下架\')">下架</button>';
+    }else{
+      h+='<button class="action-btn success" onclick="changeStatus('+p[idField]+',\'在售\')">上架</button>';
+    }
+    h+='</td></tr>';
+  });
+  h+='</tbody></table><div class="pagination" id="pagination"></div></div>';
+  document.getElementById('content').innerHTML=h;
+  renderPagination(currentData.length);
+}
+
+function changeStatus(id,status){
+  var msg=status==='下架'?'确认下架该产品？':'确认上架该产品？';
+  if(!confirm(msg))return;
+  adminXHR('PUT','/api/admin/'+curTab+'/'+id+'/status',{status:status},function(){
+    showToast(status==='下架'?'已下架':'已上架');
+    setTimeout(function(){loadProducts(curTab)},600);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.financial.mapper.InsuranceMapper">
+    <resultMap id="BaseResultMap" type="com.financial.entity.Insurance">
+        <id column="insurance_id" property="insuranceId"/>
+        <result column="insurance_name" property="insuranceName"/>
+        <result column="target_group" property="targetGroup"/>
+        <result column="coverage_items" property="coverageItems"/>
+        <result column="amount" property="amount"/>
+        <result column="term_years" property="termYears"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM insurance ORDER BY insurance_id
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM insurance WHERE insurance_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="insuranceId">
+        INSERT INTO insurance (insurance_name, target_group, coverage_items, amount, term_years)
+        VALUES (#{insuranceName}, #{targetGroup}, #{coverageItems}, #{amount}, #{termYears})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE insurance SET status = #{status} WHERE insurance_id = #{insuranceId}
+    </update>
+</mapper>

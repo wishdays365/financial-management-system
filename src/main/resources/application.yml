@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:opengauss://${DB_HOST:120.46.218.167}:${DB_PORT:26000}/financial_db?useUnicode=true&characterEncoding=UTF-8
+    driver-class-name: org.opengauss.Driver
+    username: ${DB_USER:financial_user}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.financial.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  level:
+    com.financial: debug

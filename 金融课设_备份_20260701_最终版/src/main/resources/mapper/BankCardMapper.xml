@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.financial.mapper.BankCardMapper">
+    <resultMap id="BaseResultMap" type="com.financial.entity.BankCard">
+        <id column="card_id" property="cardId"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="card_type" property="cardType"/>
+        <result column="open_date" property="openDate"/>
+        <result column="balance" property="balance"/>
+    </resultMap>
+
+    <select id="findByCustomerId" resultMap="BaseResultMap">
+        SELECT * FROM bank_card WHERE customer_id = #{customerId}
+    </select>
+
+    <select id="findByCardId" resultMap="BaseResultMap">
+        SELECT * FROM bank_card WHERE card_id = #{cardId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO bank_card (card_id, customer_id, card_type, balance)
+        VALUES (#{cardId}, #{customerId}, #{cardType}, #{balance})
+    </insert>
+</mapper>

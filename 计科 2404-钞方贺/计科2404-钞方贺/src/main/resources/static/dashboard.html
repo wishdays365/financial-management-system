@@ -1,0 +1,134 @@
+
+<!-- dashboard -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>资产概览 - 金融管理系统</title>
+<link rel="stylesheet" href="layui/layui.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+:root{--bg:#f8fafc;--surface:#fff;--border:#eef2f7;--text:#1e293b;--text2:#64748b;--primary:#2563eb;--green:#10b981;--amber:#f59e0b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter','Noto Sans SC',sans-serif;background:var(--bg);color:var(--text)}
+.header{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:100}
+.header .logo{font-size:17px;font-weight:700}
+.header .logo span{color:var(--primary)}
+.header a{color:var(--text2);text-decoration:none;font-size:13px;margin-left:12px}
+.header a:hover{color:var(--primary)}
+.sidebar{position:fixed;left:0;top:60px;bottom:0;width:220px;background:var(--surface);border-right:1px solid var(--border);padding:12px 0;overflow-y:auto;z-index:50}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;margin:2px 8px;border-radius:8px}
+.sidebar a:hover{color:var(--primary);background:#eff6ff;transform:translateX(3px)}
+.main{margin-left:220px;margin-top:60px;padding:28px;min-height:calc(100vh - 120px)}
+.breadcrumb{font-size:12px;color:var(--text2);margin-bottom:12px}
+.footer{text-align:center;padding:16px 0;font-size:12px;color:var(--text2);border-top:1px solid var(--border);margin-left:220px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.main{animation:fadeIn 0.3s ease}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.stat-card .icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px}
+.stat-card:nth-child(1) .icon{background:#eff6ff;color:var(--primary)}
+.stat-card:nth-child(2) .icon{background:#ecfdf5;color:var(--green)}
+.stat-card:nth-child(3) .icon{background:#fffbeb;color:var(--amber)}
+.stat-card:nth-child(4) .icon{background:#f5f3ff;color:#8b5cf6}
+.stat-card .label{font-size:12px;color:var(--text2);margin-bottom:6px}
+.stat-card .value{font-size:26px;font-weight:700;color:var(--text)}
+.stat-card .sub{font-size:12px;color:var(--text2);margin-top:6px}
+
+.charts{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:16px}
+#pieChart{width:100%;height:280px}
+.bar-row{margin-bottom:14px}
+.bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bar-label span:first-child{color:var(--text2)}
+.bar-label span:last-child{font-weight:600}
+.bar-track{height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.6s ease}
+
+.recent-table{width:100%;border-collapse:collapse}
+.recent-table th{text-align:left;padding:10px 8px;font-size:12px;color:var(--text2);font-weight:500;border-bottom:2px solid var(--border)}
+.recent-table td{padding:10px 8px;font-size:13px;border-bottom:1px solid #f8fafc}
+.recent-table tr:hover td{background:#f8fafc}
+.badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="header"><div class="logo">FINANCIAL<span>+</span></div><div><a href="javascript:logout()">退出</a></div></div>
+<div class="sidebar">
+  <a href="dashboard.html" style="color:var(--primary);border-left-color:var(--primary);background:#eff6ff;font-weight:500">资产概览</a>
+  <a href="financial.html">理财产品</a>
+  <a href="insurance.html">保险产品</a>
+  <a href="fund.html">基金产品</a>
+  <a href="assets.html">我的资产</a>
+  <a href="bankcard.html">银行卡</a>
+  <a href="admin.html">管理后台</a>
+</div>
+<div class="main">
+  <div class="breadcrumb">首页 &gt; 资产概览</div>
+  <div class="stats">
+    <div class="stat-card"><div class="icon">💰</div><div class="label">总资产</div><div class="value" id="totalAssets">¥0.00</div><div class="sub" id="assetCount">0 笔资产</div></div>
+    <div class="stat-card"><div class="icon">📈</div><div class="label">总收益</div><div class="value" id="totalIncome">¥0.00</div><div class="sub">累计收益</div></div>
+    <div class="stat-card"><div class="icon">🏦</div><div class="label">银行卡</div><div class="value" id="cardCount">0</div><div class="sub">已绑定</div></div>
+    <div class="stat-card"><div class="icon">📦</div><div class="label">持有产品</div><div class="value" id="productCount">0</div><div class="sub">全部产品</div></div>
+  </div>
+  <div class="charts">
+    <div class="card"><h3>资产分布</h3><div id="pieChart"></div></div>
+    <div class="card"><h3>产品统计</h3><div id="productStats"></div></div>
+  </div>
+  <div class="card"><h3>最近资产</h3><table class="recent-table" id="recentTable"></table></div>
+</div>
+<div class="footer">&copy; 2026 金融管理系统 &middot; 江南大学数据库课程设计</div>
+
+<script src="js/app.js"></script><script src="js/echarts.min.js"></script>
+<script>
+if(!loadUser()){window.location.href='login.html'}
+var uid=getUserId();
+var xhr=new XMLHttpRequest();
+xhr.open('GET','/api/asset/list/'+uid);
+xhr.onload=function(){
+  var a=JSON.parse(xhr.responseText);
+  var ta=0,ti=0,fin=0,ins=0,fun=0;
+  a.forEach(function(i){ta+=(i.amount||0);ti+=(i.income||0);if(i.productType==='理财')fin+=(i.amount||0);else if(i.productType==='保险')ins+=(i.amount||0);else if(i.productType==='基金')fun+=(i.amount||0)});
+  document.getElementById('totalAssets').textContent='¥'+ta.toFixed(2);
+  document.getElementById('totalIncome').textContent='¥'+ti.toFixed(2);
+  document.getElementById('assetCount').textContent=a.length+' 笔资产';
+  document.getElementById('productCount').textContent=a.length;
+
+  var c=echarts.init(document.getElementById('pieChart'));
+  c.setOption({tooltip:{trigger:'item',formatter:'{b}: ¥{c} ({d}%)'},series:[{type:'pie',radius:['40%','70%'],itemStyle:{borderRadius:8,borderColor:'#fff',borderWidth:2},label:{show:true,formatter:'{b}\n¥{c}'},data:[{value:fin,name:'理财产品',itemStyle:{color:'#2563eb'}},{value:ins,name:'保险',itemStyle:{color:'#f59e0b'}},{value:fun,name:'基金',itemStyle:{color:'#10b981'}}]}]});
+
+  var ps=document.getElementById('productStats');
+  var maxV=Math.max(fin,ins,fun,1);
+  ps.innerHTML='<div class="bar-row"><div class="bar-label"><span>理财</span><span>¥'+fin.toFixed(2)+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100,fin/maxV*100)+'%;background:#2563eb"></div></div></div>'
+    +'<div class="bar-row"><div class="bar-label"><span>保险</span><span>¥'+ins.toFixed(2)+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100,ins/maxV*100)+'%;background:#f59e0b"></div></div></div>'
+    +'<div class="bar-row"><div class="bar-label"><span>基金</span><span>¥'+fun.toFixed(2)+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100,fun/maxV*100)+'%;background:#10b981"></div></div></div>';
+
+  a.sort(function(x,y){return new Date(y.purchaseTime)-new Date(x.purchaseTime)});
+  var t=document.getElementById('recentTable');
+  var h='<tr><th>产品</th><th>类型</th><th style="text-align:right">金额</th><th style="text-align:right">收益</th><th style="text-align:center">状态</th></tr>';
+  var colors={理财:'#2563eb',保险:'#f59e0b',基金:'#10b981'};
+  var bgs={理财:'#eff6ff',保险:'#fffbeb',基金:'#ecfdf5'};
+  a.slice(0,5).forEach(function(i){
+    var sc=i.status==='可用'?'#10b981':'#ef4444';
+    var sbg=i.status==='可用'?'#ecfdf5':'#fef2f2';
+    h+='<tr><td>'+(i.productName||'产品'+i.productId)+'</td>'
+      +'<td><span class="badge" style="background:'+bgs[i.productType]+';color:'+colors[i.productType]+'">'+i.productType+'</span></td>'
+      +'<td style="text-align:right;font-weight:600">¥'+(i.amount||0).toFixed(2)+'</td>'
+      +'<td style="text-align:right;color:'+(i.income>=0?'#10b981':'#ef4444')+'">¥'+(i.income||0).toFixed(2)+'</td>'
+      +'<td style="text-align:center"><span class="badge" style="background:'+sbg+';color:'+sc+'">'+i.status+'</span></td></tr>';
+  });
+  t.innerHTML=h;
+};
+xhr.send();
+
+var x2=new XMLHttpRequest();
+x2.open('GET','/api/bank_card/customer/'+uid);
+x2.onload=function(){document.getElementById('cardCount').textContent=JSON.parse(x2.responseText).length};
+x2.send();
+
+['financial','insurance','fund'].forEach(function(p){var x=new XMLHttpRequest();x.open('GET','/api/products/'+p);x.onload=function(){var d=JSON.parse(x.responseText);var el=document.getElementById('productCount');el.textContent=parseInt(el.textContent)+d.length};x.send()});
+</script>
+</body>
+</html>
